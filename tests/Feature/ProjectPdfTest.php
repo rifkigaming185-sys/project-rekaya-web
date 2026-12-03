@@ -39,4 +39,37 @@ class ProjectPdfTest extends TestCase
             ->assertSee('Description 8')
             ->assertSee('project8.jpg');
     }
+
+    public function test_pdf_report_includes_all_gallery_projects_when_the_database_is_empty(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->get(route('project.pdf'));
+
+        $response->assertOk()
+            ->assertSee('Sistem Informasi Perpustakaan')
+            ->assertSee('Sistem Informasi Inventaris');
+
+        foreach (range(1, 10) as $number) {
+            $response->assertSee("project{$number}.jpg");
+        }
+    }
+
+    public function test_pdf_report_keeps_database_projects_outside_the_image_gallery(): void
+    {
+        $user = User::factory()->create();
+        Project::query()->create([
+            'title' => 'Custom project',
+            'description' => 'Custom project description',
+            'teknologi' => 'Laravel',
+            'image' => 'custom-project.jpg',
+            'status' => 'active',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('project.pdf'))
+            ->assertOk()
+            ->assertSee('Custom project')
+            ->assertSee('Custom project description');
+    }
 }

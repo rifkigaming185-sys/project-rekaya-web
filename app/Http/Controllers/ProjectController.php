@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Project;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class ProjectController extends Controller
@@ -46,24 +47,7 @@ class ProjectController extends Controller
         $search = $filters['search'] ?? '';
         $perPage = (int) ($filters['per_page'] ?? 6);
 
-        $imageNames = array_map(
-            static fn (int $number): string => "project{$number}.jpg",
-            range(1, 10),
-        );
-        $projectsByImage = Project::query()
-            ->whereIn('image', $imageNames)
-            ->get()
-            ->keyBy('image');
-
-        $allProjects = collect($imageNames)
-            ->map(function (string $image, int $index) use ($projectsByImage): Project {
-                $project = $projectsByImage->get($image)
-                    ?? $this->placeholderProject($index + 1, $image);
-
-                $project->setAttribute('gallery_number', $index + 1);
-
-                return $project;
-            });
+        $allProjects = $this->galleryProjects();
 
         $matchingProjects = $allProjects
             ->filter(function (Project $project) use ($search): bool {
@@ -97,9 +81,13 @@ class ProjectController extends Controller
 
     public function pdf(): View
     {
-        $projects = Project::query()
+        $galleryProjects = $this->galleryProjects();
+        $galleryProjectIds = $galleryProjects->pluck('id')->filter()->values();
+        $additionalProjects = Project::query()
+            ->whereNotIn('id', $galleryProjectIds)
             ->orderBy('id')
             ->get();
+        $projects = $galleryProjects->concat($additionalProjects)->values();
 
         return view('page.project-pdf', compact('projects'))->with('hideLayoutShell', true);
     }
@@ -125,6 +113,31 @@ class ProjectController extends Controller
             ?? $this->placeholderProject($number, $image);
 
         return view('page.project-detail', compact('project'));
+    }
+
+    /**
+     * @return Collection<int, Project>
+     */
+    private function galleryProjects(): Collection
+    {
+        $imageNames = array_map(
+            static fn (int $number): string => "project{$number}.jpg",
+            range(1, 10),
+        );
+        $projectsByImage = Project::query()
+            ->whereIn('image', $imageNames)
+            ->get()
+            ->keyBy('image');
+
+        return collect($imageNames)
+            ->map(function (string $image, int $index) use ($projectsByImage): Project {
+                $project = $projectsByImage->get($image)
+                    ?? $this->placeholderProject($index + 1, $image);
+
+                $project->setAttribute('gallery_number', $index + 1);
+
+                return $project;
+            });
     }
 
     private function placeholderProject(int $number, string $image): Project
