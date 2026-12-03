@@ -10,6 +10,21 @@ use Illuminate\View\View;
 
 class ProjectController extends Controller
 {
+    private const DEFAULT_PROJECT_TECHNOLOGY = 'HTML, CSS, JavaScript';
+
+    private const IMAGE_PROJECT_TECHNOLOGIES = [
+        1 => 'Laravel',
+        2 => 'PHP, Laravel',
+        3 => 'JavaScript, React',
+        4 => 'Python, Django',
+        5 => 'PHP, MySQL, Bootstrap',
+        6 => 'HTML, CSS, JavaScript',
+        7 => 'PHP, MySQL, Bootstrap',
+        8 => 'HTML, CSS, JavaScript',
+        9 => 'Flutter, Dart',
+        10 => 'PHP & MySQLi',
+    ];
+
     private const IMAGE_PROJECT_DETAILS = [
         5 => [
             'title' => 'Sistem Informasi Perpustakaan',
@@ -34,7 +49,6 @@ class ProjectController extends Controller
         10 => [
             'title' => 'Sistem Informasi Inventaris',
             'description' => 'Aplikasi inventaris untuk mencatat dan mengelola data barang, stok, kategori, pemasok, peminjaman, serta laporan persediaan.',
-            'teknologi' => 'PHP & MySQLi',
         ],
     ];
 
@@ -87,6 +101,11 @@ class ProjectController extends Controller
             ->whereNotIn('id', $galleryProjectIds)
             ->orderBy('id')
             ->get();
+        $additionalProjects->each(function (Project $project): void {
+            if (! is_string($project->teknologi) || trim($project->teknologi) === '') {
+                $project->setAttribute('teknologi', self::DEFAULT_PROJECT_TECHNOLOGY);
+            }
+        });
         $projects = $galleryProjects->concat($additionalProjects)->values();
 
         return view('page.project-pdf', compact('projects'))->with('hideLayoutShell', true);
@@ -133,6 +152,10 @@ class ProjectController extends Controller
             ->map(function (string $image, int $index) use ($projectsByImage): Project {
                 $project = $projectsByImage->get($image)
                     ?? $this->placeholderProject($index + 1, $image);
+
+                if (! is_string($project->teknologi) || trim($project->teknologi) === '') {
+                    $project->setAttribute('teknologi', self::IMAGE_PROJECT_TECHNOLOGIES[$index + 1]);
+                }
 
                 $project->setAttribute('gallery_number', $index + 1);
 

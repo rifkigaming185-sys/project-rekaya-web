@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Project;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
 use Tests\TestCase;
 
 class ProjectPdfTest extends TestCase
@@ -48,11 +49,47 @@ class ProjectPdfTest extends TestCase
 
         $response->assertOk()
             ->assertSee('Sistem Informasi Perpustakaan')
-            ->assertSee('Sistem Informasi Inventaris');
+            ->assertSee('Sistem Informasi Inventaris')
+            ->assertViewHas('projects', static function (Collection $projects): bool {
+                return $projects->every(static fn (Project $project): bool => is_string($project->teknologi)
+                    && trim($project->teknologi) !== '');
+            });
+
+        foreach ([
+            'Laravel',
+            'PHP, Laravel',
+            'JavaScript, React',
+            'Python, Django',
+            'PHP, MySQL, Bootstrap',
+            'HTML, CSS, JavaScript',
+            'Flutter, Dart',
+            'PHP & MySQLi',
+        ] as $technology) {
+            $response->assertSee($technology);
+        }
 
         foreach (range(1, 10) as $number) {
             $response->assertSee("project{$number}.jpg");
         }
+    }
+
+    public function test_pdf_report_fills_missing_technology_for_saved_gallery_projects(): void
+    {
+        $user = User::factory()->create();
+        Project::query()->create([
+            'title' => 'Saved library project',
+            'teknologi' => ' ',
+            'image' => 'project5.jpg',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('project.pdf'))
+            ->assertOk()
+            ->assertViewHas('projects', static function (Collection $projects): bool {
+                $project = $projects->firstWhere('title', 'Saved library project');
+
+                return $project instanceof Project && $project->teknologi === 'PHP, MySQL, Bootstrap';
+            });
     }
 
     public function test_pdf_report_keeps_database_projects_outside_the_image_gallery(): void
@@ -61,7 +98,7 @@ class ProjectPdfTest extends TestCase
         Project::query()->create([
             'title' => 'Custom project',
             'description' => 'Custom project description',
-            'teknologi' => 'Laravel',
+            'teknologi' => null,
             'image' => 'custom-project.jpg',
             'status' => 'active',
         ]);
@@ -70,6 +107,11 @@ class ProjectPdfTest extends TestCase
             ->get(route('project.pdf'))
             ->assertOk()
             ->assertSee('Custom project')
-            ->assertSee('Custom project description');
+            ->assertSee('Custom project description')
+            ->assertViewHas('projects', static function (Collection $projects): bool {
+                $project = $projects->firstWhere('title', 'Custom project');
+
+                return $project instanceof Project && $project->teknologi === 'HTML, CSS, JavaScript';
+            });
     }
 }
