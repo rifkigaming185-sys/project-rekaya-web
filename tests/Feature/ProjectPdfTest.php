@@ -52,7 +52,9 @@ class ProjectPdfTest extends TestCase
             ->assertSee('Sistem Informasi Inventaris')
             ->assertViewHas('projects', static function (Collection $projects): bool {
                 return $projects->every(static fn (Project $project): bool => is_string($project->teknologi)
-                    && trim($project->teknologi) !== '');
+                    && trim($project->teknologi) !== ''
+                    && is_string($project->description)
+                    && trim($project->description) !== '');
             });
 
         foreach ([
@@ -68,6 +70,15 @@ class ProjectPdfTest extends TestCase
             $response->assertSee($technology);
         }
 
+        foreach ([
+            'Sistem informasi akademik untuk mengelola data mahasiswa, dosen, program studi, kurikulum, jadwal kuliah, KRS, serta memantau statistik akademik dari dashboard.',
+            'Website toko online yang menampilkan katalog produk, keranjang belanja, grafik penjualan, dan analitik pelanggan untuk memantau transaksi.',
+            'Gambar menampilkan buku Clean Code, panduan tentang praktik menulis kode yang rapi, mudah dibaca, dan mudah dipelihara.',
+            'Portal berita responsif yang menyajikan artikel, video, informasi umum, serta lowongan kerja dan dapat diakses melalui desktop, tablet, maupun ponsel.',
+        ] as $description) {
+            $response->assertSee($description);
+        }
+
         foreach (range(1, 10) as $number) {
             $response->assertSee("project{$number}.jpg");
         }
@@ -76,17 +87,30 @@ class ProjectPdfTest extends TestCase
     public function test_pdf_report_fills_invisible_technology_values_for_the_first_four_saved_projects(): void
     {
         $user = User::factory()->create();
-        $expectedTechnologies = [
-            1 => 'Laravel',
-            2 => 'PHP, Laravel',
-            3 => 'JavaScript, React',
-            4 => 'Python, Django',
+        $expectedProjects = [
+            1 => [
+                'technology' => 'Laravel',
+                'description' => 'Sistem informasi akademik untuk mengelola data mahasiswa, dosen, program studi, kurikulum, jadwal kuliah, KRS, serta memantau statistik akademik dari dashboard.',
+            ],
+            2 => [
+                'technology' => 'PHP, Laravel',
+                'description' => 'Website toko online yang menampilkan katalog produk, keranjang belanja, grafik penjualan, dan analitik pelanggan untuk memantau transaksi.',
+            ],
+            3 => [
+                'technology' => 'JavaScript, React',
+                'description' => 'Gambar menampilkan buku Clean Code, panduan tentang praktik menulis kode yang rapi, mudah dibaca, dan mudah dipelihara.',
+            ],
+            4 => [
+                'technology' => 'Python, Django',
+                'description' => 'Portal berita responsif yang menyajikan artikel, video, informasi umum, serta lowongan kerja dan dapat diakses melalui desktop, tablet, maupun ponsel.',
+            ],
         ];
 
-        foreach (array_keys($expectedTechnologies) as $number) {
+        foreach (array_keys($expectedProjects) as $number) {
             Project::query()->create([
                 'title' => "Saved project {$number}",
                 'teknologi' => "\u{00A0}\u{200B}",
+                'description' => "\u{00A0}\u{200B}",
                 'image' => "project{$number}.jpg",
             ]);
         }
@@ -94,16 +118,39 @@ class ProjectPdfTest extends TestCase
         $this->actingAs($user)
             ->get(route('project.pdf'))
             ->assertOk()
-            ->assertViewHas('projects', static function (Collection $projects) use ($expectedTechnologies): bool {
-                foreach ($expectedTechnologies as $number => $technology) {
+            ->assertViewHas('projects', static function (Collection $projects) use ($expectedProjects): bool {
+                foreach ($expectedProjects as $number => $details) {
                     $project = $projects->firstWhere('title', "Saved project {$number}");
 
-                    if (! $project instanceof Project || $project->teknologi !== $technology) {
+                    if (! $project instanceof Project
+                        || $project->teknologi !== $details['technology']
+                        || $project->description !== $details['description']) {
                         return false;
                     }
                 }
 
                 return true;
+            });
+    }
+
+    public function test_pdf_report_fills_missing_description_for_custom_projects(): void
+    {
+        $user = User::factory()->create();
+        Project::query()->create([
+            'title' => 'Custom project without description',
+            'teknologi' => 'Laravel',
+            'description' => "\u{00A0}\u{200B}",
+            'image' => 'custom-project.jpg',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('project.pdf'))
+            ->assertOk()
+            ->assertViewHas('projects', static function (Collection $projects): bool {
+                $project = $projects->firstWhere('title', 'Custom project without description');
+
+                return $project instanceof Project
+                    && $project->description === 'Deskripsi proyek belum ditambahkan.';
             });
     }
 

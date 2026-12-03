@@ -12,6 +12,8 @@ class ProjectController extends Controller
 {
     private const DEFAULT_PROJECT_TECHNOLOGY = 'HTML, CSS, JavaScript';
 
+    private const DEFAULT_PROJECT_DESCRIPTION = 'Deskripsi proyek belum ditambahkan.';
+
     private const IMAGE_PROJECT_TECHNOLOGIES = [
         1 => 'Laravel',
         2 => 'PHP, Laravel',
@@ -26,6 +28,18 @@ class ProjectController extends Controller
     ];
 
     private const IMAGE_PROJECT_DETAILS = [
+        1 => [
+            'description' => 'Sistem informasi akademik untuk mengelola data mahasiswa, dosen, program studi, kurikulum, jadwal kuliah, KRS, serta memantau statistik akademik dari dashboard.',
+        ],
+        2 => [
+            'description' => 'Website toko online yang menampilkan katalog produk, keranjang belanja, grafik penjualan, dan analitik pelanggan untuk memantau transaksi.',
+        ],
+        3 => [
+            'description' => 'Gambar menampilkan buku Clean Code, panduan tentang praktik menulis kode yang rapi, mudah dibaca, dan mudah dipelihara.',
+        ],
+        4 => [
+            'description' => 'Portal berita responsif yang menyajikan artikel, video, informasi umum, serta lowongan kerja dan dapat diakses melalui desktop, tablet, maupun ponsel.',
+        ],
         5 => [
             'title' => 'Sistem Informasi Perpustakaan',
             'description' => 'Dashboard perpustakaan untuk mengelola data buku, anggota, peminjaman, pengembalian, dan sirkulasi koleksi.',
@@ -102,8 +116,12 @@ class ProjectController extends Controller
             ->orderBy('id')
             ->get();
         $additionalProjects->each(function (Project $project): void {
-            if (! $this->hasTechnology($project->teknologi)) {
+            if (! $this->hasVisibleText($project->teknologi)) {
                 $project->setAttribute('teknologi', self::DEFAULT_PROJECT_TECHNOLOGY);
+            }
+
+            if (! $this->hasVisibleText($project->description)) {
+                $project->setAttribute('description', self::DEFAULT_PROJECT_DESCRIPTION);
             }
         });
         $projects = $galleryProjects->concat($additionalProjects)->values();
@@ -152,9 +170,14 @@ class ProjectController extends Controller
             ->map(function (string $image, int $index) use ($projectsByImage): Project {
                 $project = $projectsByImage->get($image)
                     ?? $this->placeholderProject($index + 1, $image);
+                $details = self::IMAGE_PROJECT_DETAILS[$index + 1];
 
-                if (! $this->hasTechnology($project->teknologi)) {
+                if (! $this->hasVisibleText($project->teknologi)) {
                     $project->setAttribute('teknologi', self::IMAGE_PROJECT_TECHNOLOGIES[$index + 1]);
+                }
+
+                if (! $this->hasVisibleText($project->description)) {
+                    $project->setAttribute('description', $details['description']);
                 }
 
                 $project->setAttribute('gallery_number', $index + 1);
@@ -165,16 +188,17 @@ class ProjectController extends Controller
 
     private function placeholderProject(int $number, string $image): Project
     {
-        $details = self::IMAGE_PROJECT_DETAILS[$number] ?? [
-            'title' => 'Project '.$number,
-        ];
+        $details = array_merge(
+            ['title' => 'Project '.$number],
+            self::IMAGE_PROJECT_DETAILS[$number] ?? [],
+        );
 
         return new Project([...$details, 'image' => $image]);
     }
 
-    private function hasTechnology(mixed $technology): bool
+    private function hasVisibleText(mixed $text): bool
     {
-        return is_string($technology)
-            && preg_match('/[^\p{Z}\s\p{C}]/u', $technology) === 1;
+        return is_string($text)
+            && preg_match('/[^\p{Z}\s\p{C}]/u', $text) === 1;
     }
 }
