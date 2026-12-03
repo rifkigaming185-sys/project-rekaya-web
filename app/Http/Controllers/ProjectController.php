@@ -102,7 +102,7 @@ class ProjectController extends Controller
             ->orderBy('id')
             ->get();
         $additionalProjects->each(function (Project $project): void {
-            if (! is_string($project->teknologi) || trim($project->teknologi) === '') {
+            if (! $this->hasTechnology($project->teknologi)) {
                 $project->setAttribute('teknologi', self::DEFAULT_PROJECT_TECHNOLOGY);
             }
         });
@@ -153,7 +153,7 @@ class ProjectController extends Controller
                 $project = $projectsByImage->get($image)
                     ?? $this->placeholderProject($index + 1, $image);
 
-                if (! is_string($project->teknologi) || trim($project->teknologi) === '') {
+                if (! $this->hasTechnology($project->teknologi)) {
                     $project->setAttribute('teknologi', self::IMAGE_PROJECT_TECHNOLOGIES[$index + 1]);
                 }
 
@@ -170,5 +170,11 @@ class ProjectController extends Controller
         ];
 
         return new Project([...$details, 'image' => $image]);
+    }
+
+    private function hasTechnology(mixed $technology): bool
+    {
+        return is_string($technology)
+            && preg_match('/[^\p{Z}\s\p{C}]/u', $technology) === 1;
     }
 }

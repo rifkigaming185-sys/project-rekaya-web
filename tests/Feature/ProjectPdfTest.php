@@ -73,22 +73,37 @@ class ProjectPdfTest extends TestCase
         }
     }
 
-    public function test_pdf_report_fills_missing_technology_for_saved_gallery_projects(): void
+    public function test_pdf_report_fills_invisible_technology_values_for_the_first_four_saved_projects(): void
     {
         $user = User::factory()->create();
-        Project::query()->create([
-            'title' => 'Saved library project',
-            'teknologi' => ' ',
-            'image' => 'project5.jpg',
-        ]);
+        $expectedTechnologies = [
+            1 => 'Laravel',
+            2 => 'PHP, Laravel',
+            3 => 'JavaScript, React',
+            4 => 'Python, Django',
+        ];
+
+        foreach (array_keys($expectedTechnologies) as $number) {
+            Project::query()->create([
+                'title' => "Saved project {$number}",
+                'teknologi' => "\u{00A0}\u{200B}",
+                'image' => "project{$number}.jpg",
+            ]);
+        }
 
         $this->actingAs($user)
             ->get(route('project.pdf'))
             ->assertOk()
-            ->assertViewHas('projects', static function (Collection $projects): bool {
-                $project = $projects->firstWhere('title', 'Saved library project');
+            ->assertViewHas('projects', static function (Collection $projects) use ($expectedTechnologies): bool {
+                foreach ($expectedTechnologies as $number => $technology) {
+                    $project = $projects->firstWhere('title', "Saved project {$number}");
 
-                return $project instanceof Project && $project->teknologi === 'PHP, MySQL, Bootstrap';
+                    if (! $project instanceof Project || $project->teknologi !== $technology) {
+                        return false;
+                    }
+                }
+
+                return true;
             });
     }
 
