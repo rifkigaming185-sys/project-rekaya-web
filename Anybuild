@@ -15,7 +15,7 @@ config = laravel_config(
 
 build = laravel_build(config)
 commands = laravel_commands(config)
-commands["after_deploy"] = "php artisan migrate --force && if [ -n \"$ADMIN_BOOTSTRAP_EMAIL\" ] || [ -n \"$ADMIN_BOOTSTRAP_PASSWORD_HASH\" ]; then php artisan db:seed --class=BootstrapAdminSeeder --force; fi"
+commands["after_deploy"] = "php artisan app:deploy-application"
 
 prepare = [
     workdir(build.app.serve_path),

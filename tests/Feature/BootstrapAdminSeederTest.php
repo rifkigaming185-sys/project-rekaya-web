@@ -75,4 +75,32 @@ class BootstrapAdminSeederTest extends TestCase
         $this->assertSame('Admin bootstrap email already belongs to a non-admin user.', $exceptionMessage);
         $this->assertSame('user', $user->fresh()->role);
     }
+
+    public function test_deploy_command_runs_migrations_and_bootstraps_configured_admin(): void
+    {
+        config([
+            'admin.bootstrap.email' => 'admin@example.com',
+            'admin.bootstrap.name' => 'Admin',
+            'admin.bootstrap.password_hash' => Hash::make('temporary-password-for-test'),
+        ]);
+
+        $this->artisan('app:deploy-application')->assertExitCode(0);
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'admin@example.com',
+            'role' => 'admin',
+        ]);
+    }
+
+    public function test_deploy_command_only_runs_migrations_without_bootstrap_configuration(): void
+    {
+        config([
+            'admin.bootstrap.email' => null,
+            'admin.bootstrap.password_hash' => null,
+        ]);
+
+        $this->artisan('app:deploy-application')->assertExitCode(0);
+
+        $this->assertDatabaseCount('users', 0);
+    }
 }
