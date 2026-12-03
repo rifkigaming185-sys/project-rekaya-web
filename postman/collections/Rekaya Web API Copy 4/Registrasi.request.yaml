@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{base_url}}/api/register"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: urlencoded
+  content:
+    name: Nama Anda
+    email: user@example.com
+    password: ganti-password-anda
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      if (pm.response.code === 201) {
+        pm.collectionVariables.set('user_id', pm.response.json().data.id);
+      }
+    language: text/javascript
+order: 1000

@@ -7,5 +7,8 @@
         <a class="{{ request()->routeIs('project.*') ? 'active' : '' }}" href="{{ route('project.index') }}">
             Data Project
         </a>
+        <a class="{{ request()->routeIs('admin.users.*') ? 'active' : '' }}" href="{{ route('admin.users.index') }}">
+            Data Users
+        </a>
     </nav>
 </aside>

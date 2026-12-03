@@ -22,23 +22,31 @@
                         <div class="detail-kicker">Project</div>
                         <h1>{{ $project->title }}</h1>
 
-                        <div class="tech-stack">
-                            <span>{{ $project->teknologi }}</span>
-                        </div>
+                        @if ($project->teknologi)
+                            <div class="tech-stack">
+                                <span>{{ $project->teknologi }}</span>
+                            </div>
+                        @endif
 
-                        <div class="status-row">
-                            @php
-                                $status = strtolower(str_replace(' ', '-', $project->status ?? 'selesai'));
-                            @endphp
-                            <span class="detail-status status-{{ $status }}">{{ $project->status }}</span>
-                        </div>
+                        @if ($project->status)
+                            <div class="status-row">
+                                @php
+                                    $status = strtolower(str_replace(' ', '-', $project->status));
+                                @endphp
+                                <span class="detail-status status-{{ $status }}">{{ ucfirst($project->status) }}</span>
+                            </div>
+                        @endif
 
-                        <p class="project-description">{{ $project->description }}</p>
+                        <p class="project-description">
+                            {{ $project->description ?: 'Detail project ini belum tersedia.' }}
+                        </p>
 
-                        <div class="meta-row">
-                            <span class="meta-label">Dibuat</span>
-                            <span class="meta-value">{{ $project->created_at->format('d M Y') }}</span>
-                        </div>
+                        @if ($project->created_at)
+                            <div class="meta-row">
+                                <span class="meta-label">Dibuat</span>
+                                <span class="meta-value">{{ $project->created_at->format('d M Y') }}</span>
+                            </div>
+                        @endif
                     </div>
                 </div>
             </div>

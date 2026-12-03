@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{base_url}}/api/users/{{user_id}}"
+method: PUT
+headers:
+  Accept: application/json
+body:
+  type: urlencoded
+  content:
+    name: Nama Baru
+    email: user@example.com
+    password: password-baru-anda
+order: 4000

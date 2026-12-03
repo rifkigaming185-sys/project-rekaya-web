@@ -9,7 +9,7 @@ class MahasiswaController extends Controller
     {
         $mahasiswa = [
             'nim' => '251011701011',
-            'nama' => ' arifki nurkholis',
+            'nama' => 'Arifki Nurkholis',
             'prodi' => 'Sistem Informasi',
             'email' => 'ikiiajaaa509@gmail.com',
             'kampus' => 'Universitas Pamulang',

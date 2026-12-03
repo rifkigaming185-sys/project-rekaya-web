@@ -1,0 +1,20 @@
+# Use this workspace to collaborate
+workspace:
+  id: a64a5ed0-c152-4308-83fb-2e884a0b7df5
+
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+
+cloudResources:
+  collections:
+    ../postman/collections/Rekaya Web API: e551537a-2a75-4d28-b9db-a705ecf458c5
+    ../postman/collections/Rekaya Web API Copy: c46e8b40-7746-488d-b9a2-2ddfcae14fc7
+    ../postman/collections/Rekaya Web API Copy 2: 945d04fb-5fc9-44e3-8782-e3ae53d4436a
+    ../postman/collections/Rekaya Web API Copy 3: 73a489a7-a547-4422-92b1-1fe8d0a3a26c
+    ../postman/collections/Rekaya Web API Copy 4: 4c4f789a-c52a-4979-b2c3-767eccc78591
+    ../postman/collections/Rekaya Web API Copy 5: dcee8a6c-e10a-47d8-83aa-809b44dc197a
+
+# All resources in the `postman/` folder are automatically registered in Local View.
+# Point to additional files outside the `postman/` folder to register them individually. Example:
+#localResources:
+#  collections:
+#    - ../tests/E2E Test Collection/

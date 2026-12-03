@@ -63,7 +63,7 @@
         </main>
 
         <footer class="admin-footer">
-            <span>&copy; {{ date('Y') }} MyProfile. All rights reserved.</span>
+            <span>&copy; {{ date('Y') }} Arifki Nurkholis - 251011701011</span>
         </footer>
     </div>
 </div>

@@ -39,7 +39,7 @@
     </div>
     <footer class="bg-white text-dark border-top text-center py-3 mt-auto">
         <div class="container">
-            <p class="mb-0">&copy; {{date('Y')}} UNPAM. All rights reserved.</p>
+            <p class="mb-0">&copy; {{date('Y')}} Arifki Nurkholis - 251011701011</p>
         </div>
     </footer>
 </body>

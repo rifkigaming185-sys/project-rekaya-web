@@ -1,0 +1,233 @@
+{
+  "info": {
+    "_postman_id": "6a16c519-e9a5-43ac-bc03-3482527c16de",
+    "name": "Rekaya Web API",
+    "description": "API untuk registrasi, login token, melihat users, insert data, update data, dan logout. Jalankan Laravel di http://127.0.0.1:8000 sebelum mengirim request.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "user_id",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Registrasi",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "name",
+              "value": "Nama Anda",
+              "type": "text"
+            },
+            {
+              "key": "email",
+              "value": "user@example.com",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "ganti-password-anda",
+              "type": "text"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/register"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "  pm.collectionVariables.set('user_id', pm.response.json().data.id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login API",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "email",
+              "value": "user@example.com",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "ganti-password-anda",
+              "type": "text"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  pm.collectionVariables.set('token', pm.response.json().data.token);",
+              "  pm.collectionVariables.set('user_id', pm.response.json().data.user.id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tampil Users",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/users"
+      }
+    },
+    {
+      "name": "Update Data",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "name",
+              "value": "Nama Baru",
+              "type": "text"
+            },
+            {
+              "key": "email",
+              "value": "user@example.com",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "password-baru-anda",
+              "type": "text"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/users/{{user_id}}"
+      }
+    },
+    {
+      "name": "Insert Data",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "name",
+              "value": "User Baru",
+              "type": "text"
+            },
+            {
+              "key": "email",
+              "value": "new-user@example.com",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "password-baru-anda",
+              "type": "text"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/users"
+      }
+    },
+    {
+      "name": "Logout API",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/logout"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  pm.collectionVariables.unset('token');",
+              "}"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

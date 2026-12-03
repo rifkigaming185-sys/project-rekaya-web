@@ -1,0 +1,12 @@
+$kind: collection
+description: API untuk registrasi, login token, melihat users, insert data, update data, dan logout. Jalankan Laravel di http://127.0.0.1:8000 sebelum mengirim request.
+variables:
+  base_url: http://127.0.0.1:8000
+  token: ""
+  user_id: "1"
+auth:
+  - id: 4bc0459d-49b1-4eb9-ae11-8d0684cccedf
+    type: bearer
+    name: bearer auth
+    credentials:
+      token: "{{token}}"
